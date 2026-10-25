@@ -1,5 +1,5 @@
-/* pmhq 9.0.3 免授权补丁 (LD_PRELOAD)
- * token 读取清零 -> 授权请求不构造;gate 全放行,照常起 QQ。仅适配 9.0.3。
+/* pmhq 9.0.6 免授权补丁 (LD_PRELOAD)
+ * token 读取清零 -> 授权请求不构造;gate 全放行,照常起 QQ。仅适配 9.0.6。
  * 9 处补丁全有或全无:全表字节校验通过才打。
  */
 #include <fcntl.h>
@@ -8,15 +8,15 @@
 #include <sys/mman.h>
 #include <unistd.h>
 
-#define TOKPTR_OFF       0x1bb68cUL  /* mov 0x710(%rsp),%r15 ; token ptr */
-#define TOKLEN_OFF       0x1bb694UL  /* mov 0x718(%rsp),%r12 ; token len */
-#define GATE_EMPTY_OFF   0x1bb6b1UL  /* je  -> 空 token 跳过 SDK 初始化  */
-#define GATE_SDK_OFF     0x1bb705UL  /* jne -> SDK 报错退出               */
-#define GATE_VERDICT_OFF 0x1bb723UL  /* jne -> 判定失败退出               */
-#define FLAG_TOKEN_OFF   0x1bba6cUL  /* test rbx,rbx 是否"配过 token"   */
-#define API_QR_OFF       0x1d3f56UL  /* je  -> /get_login_qrcode 503     */
-#define API_SEND_OFF     0x1d7039UL  /* je  -> /send 503                 */
-#define API_WS_OFF       0x1d7aacUL  /* je  -> /ws 503                   */
+#define TOKPTR_OFF       0x1bf29cUL  /* mov 0x710(%rsp),%r15 ; token ptr */
+#define TOKLEN_OFF       0x1bf2a4UL  /* mov 0x718(%rsp),%r12 ; token len */
+#define GATE_EMPTY_OFF   0x1bf2c1UL  /* je  -> 空 token 跳过 SDK 初始化  */
+#define GATE_SDK_OFF     0x1bf315UL  /* jne -> SDK 报错退出               */
+#define GATE_VERDICT_OFF 0x1bf333UL  /* jne -> 判定失败退出               */
+#define FLAG_TOKEN_OFF   0x1bf67cUL  /* test rbx,rbx 是否"配过 token"   */
+#define API_QR_OFF       0x1d58eeUL  /* je  -> /get_login_qrcode 503     */
+#define API_SEND_OFF     0x1ded9fUL  /* je  -> /send 503                 */
+#define API_WS_OFF       0x1de185UL  /* je  -> /ws 503                   */
 
 static const unsigned char EXP_TOKPTR[]  = {0x4c,0x8b,0xbc,0x24,0x10,0x07,0x00,0x00};
 static const unsigned char REPL_TOKPTR[] = {0x41,0xbf,0x00,0x00,0x00,0x00,0x90,0x90}; /* mov $0,%r15d */
