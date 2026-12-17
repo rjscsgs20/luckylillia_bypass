@@ -1,0 +1,64 @@
+name: Build luckylillia_bypass
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install build deps
+        run: sudo apt-get update && sudo apt-get install -y gcc libc6-dev
+
+      - name: Build shared library
+        run: |
+          set -euo pipefail
+          gcc \
+            -shared \
+            -fPIC \
+            -Os \
+            -fno-omit-frame-pointer \
+            -fno-asynchronous-unwind-tables \
+            -fno-unwind-tables \
+            -fno-ident \
+            -fno-stack-protector \
+            -fcf-protection=none \
+            -Wl,-s \
+            -Wl,--build-id=none \
+            -Wl,-z,noseparate-code \
+            -Wl,-z,norelro \
+            -o luckylillia_bypass.so \
+            luckylillia_bypass.c \
+            -ldl -lpthread
+
+      - name: Verify artifact
+        run: |
+          set -euo pipefail
+          # 硬指标：单源码 <=350000 字节、产物 <=500000 字节
+          test "$(stat -c %s luckylillia_bypass.c)" -le 350000
+          test "$(stat -c %s luckylillia_bypass.so)" -le 500000
+          test "$(uname -m)" = "x86_64"
+          test "$(file -b luckylillia_bypass.so | grep -c 'ELF 64-bit LSB shared object')" -eq 1
+          test "$(readelf -d luckylillia_bypass.so | grep -c NEEDED)" -le 1
+          sha256sum luckylillia_bypass.so
+          ls -lh luckylillia_bypass.c luckylillia_bypass.so
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: luckylillia-bypass
+          if-no-files-found: error
+          path: |
+            luckylillia_bypass.so
+            README.md
