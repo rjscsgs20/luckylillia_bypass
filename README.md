@@ -1,7 +1,7 @@
 # luckylillia_bypass
 
 `LuckyLillia.NTQQ.node` 免 token 补丁，适用于 Linux x86_64（glibc）与插件
-`@luckylillia-dev/plugin-nt-protocol` 1.1.6–1.1.9。
+`@luckylillia-dev/plugin-nt-protocol` 1.3.1–1.3.2。
 
 ## 使用
 
